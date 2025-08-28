@@ -1,0 +1,127 @@
+<html>
+	<head>
+		<script src="datetimepicker/jquery.js"></script>
+	
+		<script>
+			jQuery(document).ready(function($) {
+				// self executing function here
+				$.datetimepicker.setDateFormatter('moment');
+				
+				$.datetimepicker.setDateFormatter({
+				    parseDate: function (date, format) {
+				        var d = moment(date, format);
+				        return d.isValid() ? d.toDate() : false;
+				    },
+				    
+				    formatDate: function (date, format) {
+				        return moment(date).format(format);
+				    },
+
+				    //Optional if using mask input
+				    formatMask: function(format){
+				        return format
+				            .replace(/Y{4}/g, '9999')
+				            .replace(/Y{2}/g, '99')
+				            .replace(/M{2}/g, '19')
+				            .replace(/D{2}/g, '39')
+				            .replace(/H{2}/g, '29')
+				            .replace(/m{2}/g, '59')
+				            .replace(/s{2}/g, '59');
+				    }
+				});   	
+				// your page initialization code here
+			   	// the DOM will be available here
+			   	$('.datetimepicker').datetimepicker({
+				  	format:'YYYY/MM/DD HH:mm',
+					formatTime:'HH:mm',
+					formatDate:'YYYY/MM/DD'
+				});		
+
+
+			   	// Logic
+			   	function calcCharge(hours) {
+					var charge 		= 0;
+					var hourCalc	= 1;
+					var chargeTable = [];
+
+					while (hours > 0) {
+						if (hourCalc > 12) {
+							chargeTable.push({
+								hours: hourCalc,
+								charge: 0.5
+							});
+						} else if (hourCalc > 10) {
+							chargeTable.push({
+								hours: hourCalc,
+								charge: 0.5
+							});
+						} else if (hourCalc > 2) {
+							chargeTable.push({
+								hours: hourCalc,
+								charge: 1
+							});
+						} else if (hourCalc > 0) {
+							chargeTable.push({
+								hours: hourCalc,
+								charge: 1.5
+							});	
+						}
+
+						hourCalc = hourCalc + 1;
+						hours--;
+					}
+
+					for (var hour in chargeTable) {
+						charge += 1 * chargeTable[hour].charge;
+					}
+
+			   		return charge;
+			   	}
+
+			   	function calculate() {
+			   		var charge 	= 0;
+			   		var start 	= $('input[name="start"]').val();
+			   		var end		= $('input[name="end"]').val();
+
+			   		var hours = moment
+        				.duration(moment(end, 'YYYY/MM/DD HH:mm')
+        				.diff(moment(start, 'YYYY/MM/DD HH:mm'))
+        			).asHours();
+
+			   		charge = calcCharge(hours);
+
+			   		// Alter the values
+			   		$('.hours').text(hours);
+        			$('.charge').text(charge);
+			   	}
+
+				$('#sub').on('click', function(event){
+					event.preventDefault();
+					calculate();
+				});
+			});
+		</script>
+	</head>
+
+	<body>
+		<form name="datecalc" method="post">
+			<input name="start" class="datetimepicker" type="text">
+			<input name="end" class="datetimepicker" type="text">
+
+			<button type="submit" id="sub">Submit</button>
+		</form>
+		
+		<dl>
+		    <dt>Hours between dates</dt>
+		    <dd class="hours"></dd>
+		    <hr>
+		    <dt>Charge in Euros</dt>
+		    <dd class="charge"></dd>
+		</dl>
+	</body>
+
+	<link rel="stylesheet" type="text/css" href="datetimepicker/jquery.datetimepicker.css"/ >
+	
+	<script src="moment.js"></script>
+	<script src="datetimepicker/build/jquery.datetimepicker.full.min.js"></script>
+</html>
